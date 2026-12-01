@@ -1,0 +1,12 @@
+{
+  "id": "area52-development-cloud-release-20261201",
+  "title": "Area 52 \u2014 Steward of Eternity & Realm Improvements",
+  "notes_repo": "CWO4PapaBear/Bear-Cave-Launcher",
+  "discord_channel": "1551651626719248514",
+  "include_progress": true,
+  "notes_url": "https://github.com/CWO4PapaBear/Bear-Cave-Launcher/blob/main/docs/publication/area52-development-cloud-release-20261201/notes.md",
+  "tool_baseline": {
+    "announce_package.py": "8d1fe32d7aecdb9ed35b31119cd822b8063d191c89405a27123e297ab5ceaf59",
+    "publication_common.py": "9652c1e76cc1fbcbdc2c5cb07fee8391a42e428b176e98cd88f445a8b2f339d5"
+  }
+}

@@ -42,7 +42,8 @@ def deliver(config, root, api, webhook, now=None):
         raise RuntimeError('Unexpected Discord destination')
     daily_path = f'docs/publication/daily/{date}.json'
     daily_raw, _ = api.file(repo, daily_path)
-    first = daily_raw is None
+    first_daily = daily_raw is None
+    first = first_daily or config.get('include_progress', False)
     if receipt:
         first = receipt['includes_progress']
         date = receipt['reporting_date']
@@ -59,7 +60,7 @@ def deliver(config, root, api, webhook, now=None):
                    'guild_id': destination.get('guild_id'), 'content_sha256': sha(json.dumps(data).encode()),
                    'image_sha256': sha(image) if first else None}
         api.put(repo, receipt_path, json.dumps(receipt).encode(), 'Reserve Discord publication ' + package)
-        if first:
+        if first_daily:
             api.put(repo, daily_path, json.dumps({'first_package': package, 'status': 'reserved',
                                                 'date': date}).encode(), 'Reserve daily progress ' + date)
         boundary = 'BearCave' + uuid.uuid4().hex
