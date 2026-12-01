@@ -15,6 +15,7 @@ class Application:
         self.progress=0;self.progress_phase='Ready';self.operation=None
         self.config=self.directory/'settings.json'
         settings=updater.read_json(self.config) if self.config.exists() else {}
+        self.skip_client_updates=settings.get('skip_client_updates') is True
         self.environment=settings.get('environment','cloud')
         if self.environment not in ('cloud','development'):self.environment='cloud'
         self.channel=settings.get('channel','ptr')
@@ -32,7 +33,7 @@ class Application:
 
     def status(self):
         from .selfupdate import VERSION
-        return dict(realm_status=self.realm_monitor.read(self.environment),environment=self.environment,channel=self.channel,channel_ready=self.channel=='ptr' or self.area52_ready(),client=self.client,busy=self.busy,message=self.message,error=self.error,
+        return dict(skip_client_updates=self.skip_client_updates,realm_status=self.realm_monitor.read(self.environment),environment=self.environment,channel=self.channel,channel_ready=self.channel=='ptr' or self.area52_ready(),client=self.client,busy=self.busy,message=self.message,error=self.error,
                     launcher_updating=self.launcher_updating,changes=self.changes,version=self.manifest['version'] if self.manifest else None,
                     launcher_version=VERSION,discord_ready=bool(self.discord_url()),progress=self.progress,progress_phase=self.progress_phase)
 
@@ -83,6 +84,18 @@ class Application:
                 self.environment = previous
                 raise
             self.message = ('Cloud' if value == 'cloud' else 'Development') + ' selected. The connection is applied before launch.'
+
+    def change_skip_client_updates(self, value):
+        with self.mutex:
+            if self.busy:raise ValueError('Wait for the current operation')
+            if type(value) is not bool:raise ValueError('Expected a checkbox value')
+            previous=self.skip_client_updates
+            self.skip_client_updates=value
+            try:self.save_settings()
+            except Exception:
+                self.skip_client_updates=previous
+                raise
+            self.message='Client updates are skipped for Area 52 Play.' if value else 'Client updates are enabled.'
 
     def configure_realm(self,root,state):
         if self.channel=='ptr':connection.configure(root,state,self.realm(),updater.ensure_closed)
@@ -139,7 +152,7 @@ class Application:
 
     def save_settings(self):
         self.clients[self.channel]=self.client
-        updater.save_json(self.config,dict(environment=self.environment,channel=self.channel,**{key+'_client':value for key,value in self.clients.items()}))
+        updater.save_json(self.config,dict(skip_client_updates=self.skip_client_updates,environment=self.environment,channel=self.channel,**{key+'_client':value for key,value in self.clients.items()}))
 
     def report(self,text): self.message=text
 
@@ -202,18 +215,41 @@ class Application:
         with self.mutex:
             if self.busy: raise ValueError('An operation is already running')
             if self.channel=='area52' and not self.area52_ready() and action!='browse':raise ValueError('Area 52 connection is not configured yet')
-            if action not in ('browse','check','update','recover','play'): raise ValueError('Unknown action')
+            if action not in ('browse','check','update','recover','play','connection'): raise ValueError('Unknown action')
+            if action=='update' and self.channel=='area52' and self.skip_client_updates:raise ValueError('Turn off Skip client updates before updating client files')
             root=updater.client_root(self.client,self.channel) if action!='browse' else None
             self.busy=True;self.error='';self.message='Working…'
             self.operation=action;self.progress=0;self.progress_phase='Preparing'
         def worker():
             try:
+                if action=='play':
+                    from . import selfupdate
+                    self.prepare_launcher_update()
+                    try:
+                        restart=selfupdate.startup(self.report,self.report_progress,force=True)
+                    finally:
+                        self.launcher_updating=False
+                    if restart:
+                        if self.close_for_update:self.close_for_update()
+                        return
                 if action=='browse':
                     self.message='Choose your PTR folder in the folder selection window…'
                     if not self.folder_picker:raise RuntimeError('Folder picker unavailable. You can still paste the folder path.')
                     chosen=self.folder_picker()
                     if chosen:self.select(chosen,internal=True)
                     else:self.message='Folder selection cancelled. Your saved folder is unchanged.'
+                elif action=='connection' or (action=='play' and self.channel=='area52' and self.skip_client_updates):
+                    with updater.locked(root,self.channel) as state:
+                        if (state/'pending.json').exists():raise ValueError('Recover interrupted changes before continuing')
+                        updater.ensure_closed()
+                        self.configure_realm(root,state)
+                        self.scan=None;self.baseline_stamp=None
+                        if action=='play':
+                            updater.ensure_closed()
+                            exe=root/'Ascension.exe'
+                            command=[str(exe)] if os.name=='nt' else [shutil.which('wine') or 'wine',str(exe)]
+                            subprocess.Popen(command,cwd=root)
+                        self.message=('Game launched. ' if action=='play' else '')+'Server selection applied; client files were not updated or verified.'
                 elif action=='check':
                     self.manifest=None;self.changes=[];self.message='Checking the published PTR channel…'
                     # Repair the connection even when no patch components need updating.
@@ -249,15 +285,6 @@ class Application:
                     (self.directory/'area52-file-cache.json').unlink(missing_ok=True)
                     self.message=updater.recover(root,report=self.report,channel=self.channel)
                 else:
-                    from . import selfupdate
-                    self.prepare_launcher_update()
-                    try:
-                        restart=selfupdate.startup(self.report,self.report_progress,force=True)
-                    finally:
-                        self.launcher_updating=False
-                    if restart:
-                        if self.close_for_update:self.close_for_update()
-                        return
                     self.operation='play';self.progress=0;self.progress_phase='Checking client'
                     updater.ensure_closed()
                     self.manifest=updater.latest() if self.channel=='ptr' else updater.latest(self.channel)
@@ -333,7 +360,7 @@ def create_server(app,port=0):
             self.respond(200,body,ctype)
         def do_POST(self):
             route=self.route()
-            if route not in ('api/environment','api/base-client','api/discord','api/channel','api/browse','api/select','api/check','api/update','api/recover','api/play'):
+            if route not in ('api/skip-client-updates','api/connection','api/environment','api/base-client','api/discord','api/channel','api/browse','api/select','api/check','api/update','api/recover','api/play'):
                 return self.respond(403,dict(error='Invalid launcher action'))
             try:
                 size=int(self.headers.get('Content-Length','0'))
@@ -341,7 +368,8 @@ def create_server(app,port=0):
                     raise ValueError('Invalid request')
                 data=json.loads(self.rfile.read(size))
                 if app.launcher_updating:raise ValueError('Wait for the launcher update to finish')
-                if route=='api/environment':app.change_environment(data['environment'])
+                if route=='api/skip-client-updates':app.change_skip_client_updates(data['enabled'])
+                elif route=='api/environment':app.change_environment(data['environment'])
                 elif route=='api/base-client':app.open_client_download()
                 elif route=='api/discord':app.open_discord()
                 elif route=='api/channel':app.change_channel(data['channel'])
@@ -409,6 +437,10 @@ def main(smoke_dir=None):
                 result['realm_label']=window.evaluate_js("document.querySelector('[data-channel=area52] strong').textContent")
                 result['realm_status']=window.evaluate_js("document.getElementById('realm-live-text').textContent")
                 result['client_button']=window.evaluate_js("document.getElementById('base-client-download').textContent")
+                app.skip_client_updates=True
+                window.evaluate_js('render('+json.dumps(app.status())+')')
+                window.evaluate_js("document.querySelector('footer details').open=true")
+                result['preserve_controls']=window.evaluate_js("({checked:document.getElementById('skip-client-updates').checked,connection:!!document.querySelector('[data-action=connection]'),fits:document.querySelector('footer').getBoundingClientRect().bottom<=innerHeight})")
                 window.show()
                 import time
                 samples = []

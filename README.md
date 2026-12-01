@@ -1,5 +1,18 @@
 # The Bear Cave Launcher
 
+## Preserve local Area 52 client work (0.3.20)
+
+Under Troubleshooting, **Skip client updates** makes Area 52 Play apply the selected
+Cloud/Development connection and launch without downloading, repairing or verifying
+game-client files. **Apply server selection only** changes the connection without
+launching or updating the game. Both retain connection backups and refuse to bypass
+an interrupted client update. Turn Skip off to install published client updates.
+
+Launcher self-updates remain enabled at startup and before Play. Skip defaults off
+and is saved per launcher user across environment changes. The owner's local setting
+is not bundled into tester releases. Check / Repair remains an explicit diagnostic;
+installing its proposed changes requires turning Skip off first.
+
 First working PTR updater for Windows and Linux/Wine. A Windows bundle is built locally; GitHub source publication and the first client release are separate steps. Run `Launch.py` or the packaged executable for the connected interface. Opening `ui/preview.html` directly remains a visual preview.
 
 ## Realm channels
