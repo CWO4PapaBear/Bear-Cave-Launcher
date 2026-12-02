@@ -33,7 +33,13 @@ environmentSelect.innerHTML='<option value="cloud">Cloud</option><option value="
 environmentSelect.style.cssText='background:#091929;color:#efd08b;padding:8px;margin:8px;border:1px solid #786035';
 environmentLabel.appendChild(environmentSelect);troubleshooting.appendChild(environmentLabel);
 environmentSelect.addEventListener('change',()=>send('environment',{environment:environmentSelect.value}));
-for(const [action,label] of [['check','Check / Repair'],['recover','Recover'],['play','Play']]){
+const skipLabel=document.createElement('label');
+const skipUpdates=document.createElement('input');skipUpdates.type='checkbox';skipUpdates.id='skip-client-updates';
+skipLabel.append(skipUpdates,document.createTextNode(' Skip client updates (preserve local test files)'));
+skipLabel.style.display='block';troubleshooting.appendChild(skipLabel);
+const skipHelp=document.createElement('small');skipHelp.textContent='Launcher updates stay enabled. Applies to Area 52 Play; turn off to install client updates.';skipHelp.style.display='block';troubleshooting.appendChild(skipHelp);
+skipUpdates.addEventListener('change',()=>send('skip-client-updates',{enabled:skipUpdates.checked}));
+for(const [action,label] of [['connection','Apply server selection only'],['check','Check / Repair'],['recover','Recover'],['play','Play']]){
  const button=document.createElement('button');button.className='action'+(action==='play'?' primary':'');button.textContent=label;button.dataset.action=action;
  button.addEventListener('click',()=>send(action));(action==='play'?footer:troubleshooting).appendChild(button);
 }
@@ -52,6 +58,8 @@ function render(state){
  document.getElementById('realm-light').style.cssText='display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;background:'+(online?'#54d77a':live.state==='offline'?'#f05c5c':'#c7a751')+';box-shadow:0 0 6px currentColor';
  document.getElementById('realm-live-text').textContent=online?'Online - '+(Number.isInteger(live.players)?live.players+' Players Online':'Player count unavailable'):live.state==='offline'?'Offline':'Status unavailable';
 
+ skipUpdates.checked=state.skip_client_updates===true;
+ skipUpdates.disabled=state.busy;skipLabel.hidden=state.channel!=='area52';
  environmentSelect.value=state.environment;
  environmentSelect.disabled=state.busy;
  environmentLabel.hidden=state.channel!=='area52';
@@ -80,7 +88,7 @@ function render(state){
  const input=document.getElementById('client-path');
  if(document.activeElement!==input)input.value=state.client||'';
  document.querySelectorAll('[data-action]').forEach(b=>{
-  b.disabled=state.busy||!state.channel_ready||!state.client||(b.dataset.action==='update'&&(!state.version||!state.changes.length));
+  b.disabled=(b.dataset.action==='update'&&state.channel==='area52'&&state.skip_client_updates)||state.busy||!state.channel_ready||!state.client||(b.dataset.action==='update'&&(!state.version||!state.changes.length));
  });
  document.querySelectorAll('#client-form button').forEach(button=>button.disabled=state.busy);
  document.getElementById('client-path').disabled=state.busy;
