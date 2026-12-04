@@ -1,0 +1,40 @@
+{
+  "schema": 2,
+  "reporting_date": "2026-12-04",
+  "snapshot_kind": "deployed; coordinator verified server and launcher",
+  "categories": {
+    "Abilities": {
+      "Total": 669,
+      "VERIFIED": 173,
+      "CERTIFIED": 368,
+      "verified_percent": 25.9,
+      "certified_percent": 55.0
+    },
+    "Talents": {
+      "Total": 715,
+      "VERIFIED": 453,
+      "CERTIFIED": 73,
+      "verified_percent": 63.4,
+      "certified_percent": 10.2
+    },
+    "Mystic Enchants": {
+      "Total": 3822,
+      "VERIFIED": 2709,
+      "CERTIFIED": 66,
+      "verified_percent": 70.9,
+      "certified_percent": 1.7
+    },
+    "Archetype Builds": {
+      "Total": 56,
+      "VERIFIED": 17,
+      "CERTIFIED": 11,
+      "verified_percent": 30.4,
+      "certified_percent": 19.6
+    }
+  },
+  "build_counting_rule": "Total: Character Creation catalog. Verified: current Featured revisions. Certified: all assigned entries engineering Verified and valid ground/flying mount assignments; subset of Featured, display-only.",
+  "source_hashes": {
+    "progress-snapshot.json": "c45fbe578de7af3b4e21a43dd4d9ff56d3b55863a523a7dd3d04d837ee5d350b",
+    "progress-status.json": "063c88eeaa897d726991502593abe4ed4e5f5fc82f94836fae659a7b6587ff77"
+  }
+}
