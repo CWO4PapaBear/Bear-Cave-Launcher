@@ -1,0 +1,12 @@
+{
+  "id": "area52-exorcist-cloud-release-20261206",
+  "title": "Area 52 \u2014 Exorcist\u2019s Slash",
+  "notes_repo": "CWO4PapaBear/Bear-Cave-Launcher",
+  "discord_channel": "1551651626719248514",
+  "include_progress": true,
+  "notes_url": "https://github.com/CWO4PapaBear/Bear-Cave-Launcher/blob/main/docs/publication/area52-exorcist-cloud-release-20261206/notes.md",
+  "tool_baseline": {
+    "announce_package.py": "9d1beb9532244e69214111c4fb7f1928e2e05a60c38046957f0fc4f4d3651a36",
+    "publication_common.py": "9652c1e76cc1fbcbdc2c5cb07fee8391a42e428b176e98cd88f445a8b2f339d5"
+  }
+}
