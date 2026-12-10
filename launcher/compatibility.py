@@ -43,7 +43,7 @@ class CompatibilityWindow:
         self.progress=ttk.Progressbar(panel,maximum=100,mode='determinate')
         self.progress.pack(side='bottom',fill='x',pady=(0,4))
         self.buttons = {}
-        for action, title in [('check', 'Check / Repair'), ('recover', 'Recover'),
+        for action, title in [('check', 'Check / Repair'), ('recover', 'Recover'), ('item-cache','Refresh Item Tooltips'),
                               ('play', 'Play')]:
             button = tk.Button(actions, text=title, padx=14, pady=10,
                                command=lambda a=action: self.start(a))
@@ -83,7 +83,7 @@ class CompatibilityWindow:
         for widget in (self.entry, self.browse, self.save):
             widget.configure(state='disabled' if state['busy'] else 'normal')
         for action, button in self.buttons.items():
-            disabled = state['busy'] or not state['client']
+            disabled = state['busy'] or not state['client'] or (action=='item-cache' and state['channel']!='area52')
             if action == 'update':
                 disabled = disabled or not state['version'] or not state['changes']
             button.configure(state='disabled' if disabled else 'normal')

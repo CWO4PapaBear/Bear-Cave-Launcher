@@ -22,26 +22,40 @@ const progressStyle=document.createElement('style');
 progressStyle.textContent='footer{position:relative;border-top:0!important}#update-progress{position:absolute;top:0;left:0;right:0;height:6px;background:#192d3c;border-top:1px solid #806131;overflow:hidden}#update-progress-fill{height:100%;width:0;background:linear-gradient(90deg,#a97627,#f1cf75);transition:width .2s linear}#update-progress[data-error="true"] #update-progress-fill{background:#ce7854}';
 document.head.appendChild(progressStyle);
 footer.querySelectorAll('button').forEach(b=>b.remove());
-const troubleshooting=document.createElement('details');
-troubleshooting.innerHTML='<summary>Troubleshooting</summary>';
-footer.appendChild(troubleshooting);
+const troubleshootingOpen=document.createElement('button');
+troubleshootingOpen.id='troubleshooting-open';troubleshootingOpen.className='action';
+troubleshootingOpen.textContent='Troubleshooting';
+troubleshootingOpen.setAttribute('aria-haspopup','dialog');footer.appendChild(troubleshootingOpen);
+const troubleshooting=document.createElement('dialog');
+troubleshooting.id='troubleshooting-dialog';troubleshooting.setAttribute('aria-labelledby','troubleshooting-title');
+troubleshooting.innerHTML='<div class="troubleshooting-heading"><h2 id="troubleshooting-title">Troubleshooting</h2><button id="troubleshooting-x" class="action" aria-label="Close Troubleshooting">×</button></div><div class="troubleshooting-content"><section id="connection-options"><h3>Server connection</h3><p>Choose where to play without replacing your local client files.</p></section><section id="update-options"><h3>Client updates</h3></section><section id="repair-options"><h3>Repair and recovery</h3><p>Check published files or recover an interrupted update.</p><div class="troubleshooting-actions"></div></section><p id="troubleshooting-status" role="status"></p><p id="troubleshooting-error" role="alert"></p></div><div class="troubleshooting-bottom"><button id="troubleshooting-close" class="action" autofocus>Close</button></div>';
+document.body.appendChild(troubleshooting);
+const troubleshootingStyle=document.createElement('style');
+troubleshootingStyle.textContent='#troubleshooting-dialog{padding:0;width:min(640px,calc(100vw - 40px));max-height:calc(100vh - 48px);color:#eee5d3;border:2px solid #a9792d;border-radius:5px;background:radial-gradient(ellipse at 100% 0%,#15426b55,transparent 65%),#091929;box-shadow:0 18px 65px #000c;overflow:hidden}#troubleshooting-dialog[open]{display:flex;flex-direction:column}#troubleshooting-dialog::backdrop{background:#020810b8}.troubleshooting-heading{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid #786035;background:linear-gradient(100deg,#0d2944,#06121e);flex-shrink:0}.troubleshooting-heading h2{font-size:25px;margin:0}.troubleshooting-heading button{padding:4px 12px;font-size:22px}.troubleshooting-content{padding:0 24px 14px;overflow:auto;min-height:0}.troubleshooting-content section{padding:16px 0;border-bottom:1px solid #33495b}.troubleshooting-content h3{font-family:Georgia,serif;color:#ebc67d;font-size:17px;margin:0 0 8px}.troubleshooting-content p{font-size:13px;color:#b2c1cf;margin:6px 0 12px}.troubleshooting-content label{display:block;margin:10px 0}.troubleshooting-content small{color:#a9bbcc;font-size:12px;line-height:1.5}.troubleshooting-actions{display:flex;flex-wrap:wrap;gap:10px}.troubleshooting-bottom{display:flex;justify-content:flex-end;padding:12px 22px;border-top:1px solid #786035;background:linear-gradient(#0e2235,#050e19);flex-shrink:0}#troubleshooting-error{color:#ffbc98}#troubleshooting-dialog [hidden]{display:none!important}#troubleshooting-dialog :focus-visible{outline:2px solid #ffe2a0;outline-offset:3px}';
+document.head.appendChild(troubleshootingStyle);
+troubleshootingOpen.addEventListener('click',()=>troubleshooting.showModal());
+for(const id of ['troubleshooting-x','troubleshooting-close'])document.getElementById(id).addEventListener('click',()=>troubleshooting.close());
+troubleshooting.addEventListener('close',()=>troubleshootingOpen.focus());
+troubleshooting.addEventListener('cancel',event=>{event.preventDefault();troubleshooting.close();});
+const connectionOptions=document.getElementById('connection-options');
+const updateOptions=document.getElementById('update-options');
 const environmentLabel=document.createElement('label');
 environmentLabel.textContent='Server environment ';
 const environmentSelect=document.createElement('select');
 environmentSelect.setAttribute('aria-label','Server environment');
 environmentSelect.innerHTML='<option value="cloud">Cloud</option><option value="development">Development (local)</option>';
 environmentSelect.style.cssText='background:#091929;color:#efd08b;padding:8px;margin:8px;border:1px solid #786035';
-environmentLabel.appendChild(environmentSelect);troubleshooting.appendChild(environmentLabel);
+environmentLabel.appendChild(environmentSelect);connectionOptions.appendChild(environmentLabel);
 environmentSelect.addEventListener('change',()=>send('environment',{environment:environmentSelect.value}));
 const skipLabel=document.createElement('label');
 const skipUpdates=document.createElement('input');skipUpdates.type='checkbox';skipUpdates.id='skip-client-updates';
 skipLabel.append(skipUpdates,document.createTextNode(' Skip client updates (preserve local test files)'));
-skipLabel.style.display='block';troubleshooting.appendChild(skipLabel);
-const skipHelp=document.createElement('small');skipHelp.textContent='Launcher updates stay enabled. Applies to Area 52 Play; turn off to install client updates.';skipHelp.style.display='block';troubleshooting.appendChild(skipHelp);
+skipLabel.style.display='block';updateOptions.appendChild(skipLabel);
+const skipHelp=document.createElement('small');skipHelp.textContent='Launcher updates stay enabled. Applies to Area 52 Play; turn off to install client updates.';skipHelp.style.display='block';updateOptions.appendChild(skipHelp);
 skipUpdates.addEventListener('change',()=>send('skip-client-updates',{enabled:skipUpdates.checked}));
-for(const [action,label] of [['connection','Apply server selection only'],['check','Check / Repair'],['recover','Recover'],['play','Play']]){
+for(const [action,label] of [['item-cache','Refresh Item Tooltips'],['connection','Apply server selection only'],['check','Check / Repair'],['recover','Recover'],['play','Play']]){
  const button=document.createElement('button');button.className='action'+(action==='play'?' primary':'');button.textContent=label;button.dataset.action=action;
- button.addEventListener('click',()=>send(action));(action==='play'?footer:troubleshooting).appendChild(button);
+ button.addEventListener('click',()=>send(action));(action==='play'?footer:action==='connection'?connectionOptions:document.querySelector('.troubleshooting-actions')).appendChild(button);
 }
 const alpha=document.createElement('button');alpha.className='realm';alpha.dataset.channel='area52';
 alpha.innerHTML='<strong>Area 52 - Free Pick Alpha Test</strong><small id="realm-live" role="status"><span id="realm-light" aria-hidden="true"></span><span id="realm-live-text">Checking…</span></small>';
@@ -63,6 +77,9 @@ function render(state){
  environmentSelect.value=state.environment;
  environmentSelect.disabled=state.busy;
  environmentLabel.hidden=state.channel!=='area52';
+ connectionOptions.hidden=state.channel!=='area52';updateOptions.hidden=state.channel!=='area52';
+ troubleshootingOpen.disabled=!!state.launcher_updating;
+ for(const id of ['troubleshooting-x','troubleshooting-close'])document.getElementById(id).disabled=false;
  const percentage=Math.max(0,Math.min(100,Number(state.progress)||0));
  document.getElementById('update-progress-fill').style.width=percentage+'%';
  updateProgress.setAttribute('aria-valuenow',String(Math.round(percentage)));
@@ -85,9 +102,12 @@ function render(state){
  document.querySelector('footer span').textContent='The Bear Cave · Launcher '+(state.launcher_version||'')+(state.busy?' · '+(state.progress_phase||'Preparing')+' '+Math.floor(percentage)+'%':'');
  document.getElementById('runtime-status').textContent=state.message;
  document.getElementById('runtime-error').textContent=state.error||'';
+ document.getElementById('troubleshooting-status').textContent=state.message;
+ document.getElementById('troubleshooting-error').textContent=state.error||'';
  const input=document.getElementById('client-path');
  if(document.activeElement!==input)input.value=state.client||'';
  document.querySelectorAll('[data-action]').forEach(b=>{
+  if(b.dataset.action==='item-cache'){b.hidden=state.channel!=='area52';b.title='Close Ascension first. Refreshes item data only; settings and addons are preserved.';}
   b.disabled=(b.dataset.action==='update'&&state.channel==='area52'&&state.skip_client_updates)||state.busy||!state.channel_ready||!state.client||(b.dataset.action==='update'&&(!state.version||!state.changes.length));
  });
  document.querySelectorAll('#client-form button').forEach(button=>button.disabled=state.busy);
@@ -96,6 +116,7 @@ function render(state){
  document.getElementById('account-open').disabled=state.busy||!state.discord_ready;
  for(const id of ['window-close','window-minimize'])document.getElementById(id).disabled=!!state.launcher_updating;
  if(state.launcher_updating){
+  if(troubleshooting.open)troubleshooting.close();
   document.querySelectorAll('button').forEach(b=>b.disabled=true);
   document.getElementById('title').textContent='Updating Bear Cave Launcher';
   document.getElementById('description').textContent='Please keep this window open. The updated launcher will reopen automatically.';
@@ -106,7 +127,7 @@ async function send(action,payload={}){
   const response=await fetch('api/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
   const data=await response.json();if(!response.ok)throw Error(data.error);render(data);
 
- }catch(error){document.getElementById('runtime-error').textContent=error.message;}
+ }catch(error){document.getElementById('runtime-error').textContent=error.message;document.getElementById('troubleshooting-error').textContent=error.message;}
 }
 document.getElementById('client-form').addEventListener('submit',e=>{e.preventDefault();send('select',{path:document.getElementById('client-path').value.trim()});});
 let firstPoll=true;

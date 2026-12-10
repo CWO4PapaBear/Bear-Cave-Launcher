@@ -18,6 +18,7 @@ if '--endpoint-migrations' in sys.argv:
 if '--unconfigured' not in sys.argv:
     connection.load(root)
     connection_args+=['--add-data',str(connection_file)+':.']
+connection_args+=['--add-data',str(root/'config/item-cache.json')+':config']
 status_file=root/'config/realm-status.json'
 if status_file.exists():connection_args+=['--add-data',str(status_file)+':config']
 area52_file=root/'local/connection-area52.json'

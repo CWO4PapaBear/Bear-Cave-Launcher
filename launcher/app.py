@@ -3,7 +3,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import json, os, secrets, shutil, subprocess, sys, threading, webbrowser
 from urllib.parse import urlsplit
-from . import updater, connection, access, baseline, cache_repair
+from . import updater, connection, access, baseline, cache_repair, item_cache
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -215,8 +215,9 @@ class Application:
         with self.mutex:
             if self.busy: raise ValueError('An operation is already running')
             if self.channel=='area52' and not self.area52_ready() and action!='browse':raise ValueError('Area 52 connection is not configured yet')
-            if action not in ('browse','check','update','recover','play','connection'): raise ValueError('Unknown action')
+            if action not in ('browse','check','update','recover','play','connection','item-cache'): raise ValueError('Unknown action')
             if action=='update' and self.channel=='area52' and self.skip_client_updates:raise ValueError('Turn off Skip client updates before updating client files')
+            if action=='item-cache' and self.channel!='area52':raise ValueError('Item tooltip refresh is for Area 52')
             root=updater.client_root(self.client,self.channel) if action!='browse' else None
             self.busy=True;self.error='';self.message='Working…'
             self.operation=action;self.progress=0;self.progress_phase='Preparing'
@@ -238,6 +239,11 @@ class Application:
                     chosen=self.folder_picker()
                     if chosen:self.select(chosen,internal=True)
                     else:self.message='Folder selection cancelled. Your saved folder is unchanged.'
+                elif action=='item-cache':
+                    with updater.locked(root,self.channel) as state:
+                        if (state/'pending.json').exists():raise ValueError('Recover interrupted changes before continuing')
+                        count=item_cache.prepare(root,state,ROOT,self.environment,manual=True)
+                        self.message=f'Item tooltips refreshed ({count} cache files). Backups retained; log in to reload item data.'
                 elif action=='connection' or (action=='play' and self.channel=='area52' and self.skip_client_updates):
                     with updater.locked(root,self.channel) as state:
                         if (state/'pending.json').exists():raise ValueError('Recover interrupted changes before continuing')
@@ -245,6 +251,7 @@ class Application:
                         self.configure_realm(root,state)
                         self.scan=None;self.baseline_stamp=None
                         if action=='play':
+                            item_cache.prepare(root,state,ROOT,self.environment)
                             updater.ensure_closed()
                             exe=root/'Ascension.exe'
                             command=[str(exe)] if os.name=='nt' else [shutil.which('wine') or 'wine',str(exe)]
@@ -310,6 +317,7 @@ class Application:
                         if self.channel=='area52' and not self.valid_scan(root):
                             raise ValueError('Client files changed after verification. Press Play to check again.')
                         cache_repair.repair(root,self.channel,self.report)
+                        if self.channel=='area52':item_cache.prepare(root,state,ROOT,self.environment)
                         updater.ensure_closed()
                         self.progress_phase='Launching'
                         exe=root/('Ascension.exe' if self.channel=='area52' else 'Wow.exe')
@@ -360,7 +368,7 @@ def create_server(app,port=0):
             self.respond(200,body,ctype)
         def do_POST(self):
             route=self.route()
-            if route not in ('api/skip-client-updates','api/connection','api/environment','api/base-client','api/discord','api/channel','api/browse','api/select','api/check','api/update','api/recover','api/play'):
+            if route not in ('api/item-cache','api/skip-client-updates','api/connection','api/environment','api/base-client','api/discord','api/channel','api/browse','api/select','api/check','api/update','api/recover','api/play'):
                 return self.respond(403,dict(error='Invalid launcher action'))
             try:
                 size=int(self.headers.get('Content-Length','0'))
@@ -439,10 +447,33 @@ def main(smoke_dir=None):
                 result['client_button']=window.evaluate_js("document.getElementById('base-client-download').textContent")
                 app.skip_client_updates=True
                 window.evaluate_js('render('+json.dumps(app.status())+')')
-                window.evaluate_js("document.querySelector('footer details').open=true")
-                result['preserve_controls']=window.evaluate_js("({checked:document.getElementById('skip-client-updates').checked,connection:!!document.querySelector('[data-action=connection]'),fits:document.querySelector('footer').getBoundingClientRect().bottom<=innerHeight})")
+                window.evaluate_js("document.getElementById('troubleshooting-open').click()")
+                result['item_cache_button']=window.evaluate_js("(()=>{const b=document.querySelector('[data-action=item-cache]');return !!b && !b.hidden && b.textContent==='Refresh Item Tooltips' && !!b.closest('#troubleshooting-dialog')})()")
+                assert result['item_cache_button']
+                result['preserve_controls']=window.evaluate_js("({checked:document.getElementById('skip-client-updates').checked,connection:!!document.querySelector('[data-action=connection]'),modal:document.getElementById('troubleshooting-dialog').matches(':modal')})")
                 window.show()
                 import time
+                # Isolate the minimum-size popup check from the production auto-grow loop.
+                window.evaluate_js("window.pywebview.api.fit_height=()=>Promise.resolve()")
+                time.sleep(0.2)
+                window.resize(1000,640)
+                time.sleep(0.5)
+                result['popup_bounds']=window.evaluate_js("(()=>{const d=document.getElementById('troubleshooting-dialog'),r=d.getBoundingClientRect(),c=document.getElementById('troubleshooting-close').getBoundingClientRect(),body=d.querySelector('.troubleshooting-content');body.scrollTop=body.scrollHeight;return {width:innerWidth,height:innerHeight,inViewport:r.top>=0&&r.left>=0&&r.bottom<=innerHeight&&r.right<=innerWidth,closeVisible:c.bottom<=innerHeight&&c.top>=0,noHorizontalOverflow:body.scrollWidth<=body.clientWidth,footerButtons:[...document.querySelectorAll('footer button')].map(b=>b.textContent),actionsInside:[...d.querySelectorAll('[data-action]')].every(b=>{const x=b.getBoundingClientRect();return x.left>=r.left&&x.right<=r.right}),scrollReachable:body.scrollTop+body.clientHeight>=body.scrollHeight-1}})()")
+                assert all(result['popup_bounds'][key] for key in ('inViewport','closeVisible','noHorizontalOverflow','actionsInside','scrollReachable'))
+                assert result['popup_bounds']['width']==1000 and result['popup_bounds']['height']==640
+                window.evaluate_js("document.getElementById('troubleshooting-close').click()")
+                time.sleep(0.1)
+                result['popup_close']=window.evaluate_js("!document.getElementById('troubleshooting-dialog').open && document.activeElement.id==='troubleshooting-open'")
+                window.evaluate_js("document.getElementById('troubleshooting-open').click();document.getElementById('troubleshooting-dialog').dispatchEvent(new Event('cancel',{cancelable:true}))")
+                result['popup_escape']=window.evaluate_js("!document.getElementById('troubleshooting-dialog').open")
+                assert result['popup_close'] and result['popup_escape']
+                window.evaluate_js("document.getElementById('troubleshooting-open').click()")
+                app.busy=True;app.message='Fixture operation';app.error='Fixture error'
+                window.evaluate_js('render('+json.dumps(app.status())+')')
+                result['popup_busy']=window.evaluate_js("[...document.querySelectorAll('#troubleshooting-dialog [data-action]')].every(b=>b.disabled)&&!document.getElementById('troubleshooting-close').disabled&&document.getElementById('troubleshooting-error').textContent==='Fixture error'")
+                assert result['popup_busy']
+                app.busy=False;app.error='';app.skip_client_updates=True
+                window.evaluate_js('render('+json.dumps(app.status())+')')
                 samples = []
                 for _ in range(3):
                     time.sleep(1)
