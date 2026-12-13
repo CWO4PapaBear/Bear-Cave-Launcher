@@ -1,0 +1,10 @@
+{
+  "release": "area52-development-updates-cloud-20261213",
+  "date": "2026-12-13",
+  "status": "active; server and launcher delivery verified",
+  "server_sha256": "c4a61e923ffa4f3f9166ee497e071d6f455c5f5a4fbeb7dc8454f10cc4720248",
+  "manifest_sha256": "dec7a4a7ac33336cbdad9247e373cb55a4f8c364a8795fd5d7acdb5c39460ea6",
+  "client_release": "https://github.com/CWO4PapaBear/Area52-FreePick-Client/releases/tag/area52-development-updates-cloud-20261213",
+  "launcher_required": true,
+  "dll_changed": false
+}

@@ -1,0 +1,40 @@
+{
+  "schema": 2,
+  "reporting_date": "2026-12-13",
+  "snapshot_kind": "actual deployed Cloud; server and launcher verified complete",
+  "captured_utc": "2026-12-13T21:45:57.379851+00:00",
+  "categories": {
+    "Abilities": {
+      "Total": 669,
+      "VERIFIED": 178,
+      "CERTIFIED": 368,
+      "NOT_VERIFIED": 123,
+      "verified_percent": 26.6,
+      "certified_percent": 55.0
+    },
+    "Talents": {
+      "Total": 715,
+      "VERIFIED": 456,
+      "CERTIFIED": 73,
+      "NOT_VERIFIED": 186,
+      "verified_percent": 63.8,
+      "certified_percent": 10.2
+    },
+    "Mystic Enchants": {
+      "Total": 3822,
+      "VERIFIED": 2732,
+      "CERTIFIED": 66,
+      "NOT_VERIFIED": 1024,
+      "verified_percent": 71.5,
+      "certified_percent": 1.7
+    }
+  },
+  "counting_rule": "Unique(kind,id) in current live reporting catalog. Advancement te from matching ability audit; all IDs required in current live CharacterAdvancement. Tester confirmations/certified flags take precedence; remaining statuses count as NOT_VERIFIED. VERIFIED and CERTIFIED are disjoint.",
+  "source_hashes": {
+    "live_snapshot": "fa2405991f8d24f4ff01d73939885c279c6dd3739a6adde9e82470e3afcb40b4",
+    "live_status": "b603ab7318d54aab75fa7c784cf8208c9af68e05fa3d215e688d75a10b7cf213",
+    "ability_audit": "9b6dc2351febca3018ff3a9fe94f19370342ef59b31f9578cf5094ef68b15433",
+    "CharacterAdvancement": "783504de1e054e68d8f8edf6a061eb92f0c3ae4d780368f6c6038dd1b5027186"
+  },
+  "runtime_sha256": "c4a61e923ffa4f3f9166ee497e071d6f455c5f5a4fbeb7dc8454f10cc4720248"
+}
