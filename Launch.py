@@ -35,6 +35,18 @@ if __name__ == '__main__':
             connection_check()
         from launcher.selftest import cache_check
         cache_check()
+        from launcher import item_cache
+        import tempfile, json
+        assert json.loads((ROOT/'config/item-cache.json').read_text())['development'] >= 1
+        with tempfile.TemporaryDirectory() as scratch:
+            from pathlib import Path
+            root=Path(scratch)/'client';state=Path(scratch)/'state';state.mkdir()
+            folder=root/'Cache/WDB/enUS';folder.mkdir(parents=True)
+            cache=folder/'itemcache.wdb';cache.write_bytes(b'fixture')
+            assert item_cache.refresh(root,state,'development',1,guard=lambda:None)==1
+            cache.write_bytes(b'refreshed')
+            assert item_cache.refresh(root,state,'development',1,guard=lambda:None)==0
+            assert cache.read_bytes()==b'refreshed'
         if (ROOT/'endpoint-migrations.json').exists():
             import json
             from launcher.connection import route

@@ -82,7 +82,7 @@ def validate(m,repo):
     if total>TOTAL_LIMIT:raise ValueError('Full client release exceeds size limit')
     return m
 
-def stage(component,target,cache,download,report,completed=lambda size:None):
+def stage(component,target,cache,download,report,completed=lambda size:None,*,consume=False,existing=None):
     cache.mkdir(parents=True,exist_ok=True)
     digest=hashlib.sha256();count=0
     with target.open('wb') as output:
@@ -90,6 +90,24 @@ def stage(component,target,cache,download,report,completed=lambda size:None):
             path=cache/chunk['sha256']
             if path.is_symlink() or (hasattr(path,'is_junction') and path.is_junction()):raise ValueError('Linked download cache')
             valid=path.is_file() and path.stat().st_size==chunk['bytes'] and sha(path)==chunk['sha256']
+            if not valid and existing is not None:
+                existing.seek(count)
+                remaining=chunk['bytes']
+                part=hashlib.sha256()
+                while remaining:
+                    block=existing.read(min(remaining,1024**2))
+                    if not block:break
+                    part.update(block)
+                    remaining-=len(block)
+                if not remaining and part.hexdigest()==chunk['sha256']:
+                    existing.seek(count)
+                    remaining=chunk['bytes']
+                    while remaining:
+                        block=existing.read(min(remaining,1024**2))
+                        if not block:raise ValueError('Local file changed during repair')
+                        output.write(block);digest.update(block);count+=len(block);remaining-=len(block)
+                    completed(chunk['bytes'])
+                    continue
             if not valid:
                 pending=cache/(chunk['sha256']+'.partial')
                 if pending.is_symlink():raise ValueError('Linked partial download')
@@ -100,6 +118,7 @@ def stage(component,target,cache,download,report,completed=lambda size:None):
             with path.open('rb') as source:
                 while block:=source.read(1024**2):
                     output.write(block);digest.update(block);count+=len(block)
+            if consume:path.unlink()
             completed(chunk['bytes'])
     record=component['files'][0]
     if count!=record['bytes'] or digest.hexdigest()!=record['sha256']:raise ValueError('Assembled client file checksum mismatch')

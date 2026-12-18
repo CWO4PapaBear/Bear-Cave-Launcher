@@ -261,7 +261,7 @@ def recover(root,guard=ensure_closed,report=lambda message:None,channel='ptr'):
         pending.unlink()
         return 'Previous client files restored.'
 
-def install(root,m,download=fetch,guard=ensure_closed,report=lambda message:None,channel='ptr',progress=lambda phase,done,total:None,scan=None,verified=lambda scan:None):
+def install(root,m,download=fetch,guard=ensure_closed,report=lambda message:None,channel='ptr',progress=lambda phase,done,total:None,scan=None,verified=lambda scan:None,low_space=False):
     validate_manifest(m,channel);guard()
     try:
         with locked(root,channel) as state:
@@ -278,6 +278,11 @@ def install(root,m,download=fetch,guard=ensure_closed,report=lambda message:None
             else:
                 parts=changed(root,m,channel,report)
             extras=baseline.signature(root,m['baseline'])['extra_archives'] if m.get('schema')==4 else []
+            resume=state/'rolling.json'
+            if resume.exists() and (channel!='area52' or m.get('schema')!=4):
+                raise RuntimeError('Finish the Area 52 repair before switching channels')
+            if channel=='area52' and m.get('schema')==4 and (low_space or resume.exists()) and repaired is None:
+                return rolling_install(root,m,state,parts,extras,download,guard,report,progress,verified)
             if not parts and repaired is None and not extras:
                 if m.get('schema')==4:verified(scan)
                 return channel+' client is up to date.'
@@ -378,3 +383,94 @@ def install(root,m,download=fetch,guard=ensure_closed,report=lambda message:None
             try: recover(root,guard,report,channel)
             except Exception as recovery: report('Recovery required: '+str(recovery))
         raise
+
+
+def rolling_install(root,m,state,parts,extras,download,guard,report,progress,verified):
+    from contextlib import nullcontext
+    marker=state/'rolling.json'
+    reserve=128*1024**2
+    fullclient.prepare_retry(state,parts)
+    # The staging file and the chunk cache share the destination volume.
+    def size(c):
+        row=c['files'][0]
+        target=safe_file(root,row['path'])
+        return row['bytes']-(target.stat().st_size if target.is_file() else 0)
+    parts=sorted(parts,key=size)
+    growth=peak=0
+    for c in parts:
+        peak=max(peak,growth+c['files'][0]['bytes']+max(x['bytes'] for x in c['chunks']))
+        growth+=size(c)
+    extra_size=sum(safe_file(root,name).stat().st_size for name in extras)
+    same=root.stat().st_dev==state.stat().st_dev
+    def require_space(folder,amount):
+        free=shutil.disk_usage(folder).free
+        if amount and free<amount+reserve:
+            raise RuntimeError(f'Low-space repair needs {(amount+reserve)/1024**3:.2f} GiB free at {folder}, {free/1024**3:.2f} GiB available')
+    if marker.exists():
+        tx=read_json(marker)['transaction']
+        if not re.fullmatch('[a-f0-9]{32}',tx):raise ValueError('Invalid repair marker')
+    else:
+        tx=uuid.uuid4().hex
+    work=root/('.area52-update-'+tx)
+    if work.is_symlink() or (hasattr(work,'is_junction') and work.is_junction()):raise ValueError('Linked repair folder')
+    if not marker.exists() and work.exists():raise ValueError('Unexpected repair folder')
+    staged=work/'replacement.tmp'
+    cache=work/'downloads'
+    if staged.is_symlink() or cache.is_symlink() or cache.resolve()!=work.resolve()/'downloads':
+        raise ValueError('Linked repair path')
+    staged.unlink(missing_ok=True)
+    fullclient.clear_downloads(work)
+    require_space(root,max(peak,growth+extra_size if same else 0))
+    if not same:require_space(state,max(1,extra_size))
+    if not marker.exists():save_json(marker,dict(transaction=tx))
+    work.mkdir(exist_ok=True)
+    total=sum(c['bytes'] for c in parts)
+    done=0
+    def completed(n):
+        nonlocal done
+        done+=n
+        progress('Preparing',done,total)
+    try:
+        for index,c in enumerate(parts,1):
+            guard()
+            row=c['files'][0];name=row['path'];target=safe_file(root,name)
+            target.parent.mkdir(parents=True,exist_ok=True)
+            if target.parent.stat().st_dev!=work.stat().st_dev:raise ValueError('Unexpected client volume')
+            require_space(root,row['bytes']+max(x['bytes'] for x in c['chunks']))
+            before=sha(target) if target.is_file() else None
+            report(f'Low-space update {index}/{len(parts)} - {name}')
+            with (target.open('rb') if before else nullcontext()) as existing:
+                fullclient.stage(c,staged,cache,download,report,completed,consume=True,existing=existing)
+            if sha(staged)!=row['sha256']:raise ValueError('Staging verification failed')
+            guard()
+            if safe_file(root,name)!=target or (sha(target) if target.is_file() else None)!=before:
+                raise RuntimeError('Client changed during update: '+name)
+            os.replace(staged,target)
+            if sha(target)!=row['sha256']:raise RuntimeError('Installed file verification failed')
+    finally:
+        staged.unlink(missing_ok=True)
+        fullclient.clear_downloads(work)
+        if cache.exists():cache.rmdir()
+        work.rmdir()
+    for name in extras:
+        guard()
+        target=safe_file(root,name)
+        backup=stored_file(state/'transactions'/tx/'backup',name)
+        backup.parent.mkdir(parents=True,exist_ok=True)
+        original=sha(target)
+        if not backup.exists():
+            temp=backup.with_suffix('.partial')
+            temp.unlink(missing_ok=True)
+            shutil.copy2(target,temp)
+            if sha(temp)!=original:raise ValueError('Archive quarantine copy changed')
+            temp.replace(backup)
+        if sha(backup)!=original or sha(target)!=original:raise ValueError('Archive quarantine verification failed')
+        guard();target.unlink()
+    mismatches,stamp=baseline.compare(root,m['baseline'],report,lambda done,total:progress('Checking',done,total))
+    if mismatches or stamp['extra_archives']:raise RuntimeError('Client changed. Run Check / Repair again.')
+    guard()
+    save_json(state/'channel.json',dict(channel='area52'))
+    save_json(state/'installed.json',dict(version=m['version'],transaction=tx))
+    marker.unlink()
+    verified(baseline.Scan(root,m,[],stamp))
+    return 'Area 52 updated and verified. Ready to play.'
