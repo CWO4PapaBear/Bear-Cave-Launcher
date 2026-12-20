@@ -1,0 +1,89 @@
+{
+  "release": "area52-storm-giant-20261219",
+  "state": "both_servers_active_client_delivery_verified",
+  "primary_selections": 77,
+  "qualified_without_repairs": 18,
+  "repaired_and_qualified": 59,
+  "incomplete": 0,
+  "source_commit": "e9e16798552045695b8c05f0b53ddcf2926d1be5",
+  "source_pr": "https://github.com/CWO4PapaBear/azerothcore-wotlk-coa/pull/140",
+  "source_main_merged": false,
+  "real_launcher_delivery": {
+    "state": "published_delivery_independently_verified",
+    "release": "area52-storm-giant-20261219",
+    "manifest_url": "https://github.com/CWO4PapaBear/Area52-FreePick-Client/releases/download/area52-storm-giant-20261219/manifest.json",
+    "manifest_sha256": "9eb336422f86562f05a56ccfe8a049c16b183aa84934328e7995a4408393f4d9",
+    "verified_downloads": [
+      {
+        "path": "Interface/AddOns/Area52MysticRules/Area52MysticRules.lua",
+        "sha256": "0860d0892c47a419320f2bb32e2d207f17073f5e9ed63de5713c72e4170432e4"
+      },
+      {
+        "path": "Interface/AddOns/Area52MysticRules/OutlandAltarPOIs.lua",
+        "sha256": "a528b7322ce0c43de753932131e19fcc977852fc23b361157c2d98a89fe8c24f"
+      },
+      {
+        "path": "Interface/AddOns/Area52MysticRules/GrantedAbilities.lua",
+        "sha256": "afc86e28e6eb188fdcad09f4de2b893aab03f66801163f7d0bbd122e1eb0bef5"
+      },
+      {
+        "path": "Interface/AddOns/Area52MysticRules/GrantedAbilityCatalog.lua",
+        "sha256": "3030ec3d2b1177924dff3eb22d2bf7416b922184e23031e09649f03c674500a5"
+      },
+      {
+        "path": "Interface/AddOns/Area52MysticRules/Area52MysticRules.toc",
+        "sha256": "ddb38ecf7fcc4f9f5bb6688f4cbca4baed16847a9bc601613f3d8a30f236b265"
+      },
+      {
+        "path": "Interface/AddOns/Area52MysticRules/DamageAutoShot.lua",
+        "sha256": "163bcdd1de5570e5ab0bfd6b383663dc4ce08bd6489ff6fc9f3c0c5232b89248"
+      },
+      {
+        "path": "Interface/AddOns/Area52MysticRules/TesterCertification.lua",
+        "sha256": "4a437379e22c6c83a9c2db0da09c0df3f3e14895ae8bb28e9cb6c885ef253f30"
+      },
+      {
+        "path": "Data/area-52/patch-E.MPQ",
+        "sha256": "dbfe621d3ac2f591312db44975c77215080bed3928030870b5f175c052293881"
+      }
+    ],
+    "actual_launcher_live_verifier": "passed",
+    "catalog_receipt": {
+      "ok": true,
+      "phase": "verify"
+    },
+    "shared_development_client_preserved": true,
+    "shared_client_sha256": "c16b454a01f91a3eebccf327505236c4ee365aa830aca7812753172310f195f3",
+    "source_validation_scope": "Uses exact published addon files verified against the qualified fixed manifest. Unrelated dirty local client-source addon/channel work was preserved; broader installed-client parity is not claimed."
+  },
+  "realms": {
+    "development": {
+      "state": "active_independently_verified",
+      "package_id": "area52-storm-giant-development-20261219",
+      "container_id": "57ff6499c1a28676d03c304d6ac2fd50c3fcd3c08f464bccb3633b3631b8a6fc",
+      "runtime_sha256": "892f87502505664dd9de750d6a2d516fdb3e1463d56fc7be0fb5953bbc3afe31",
+      "server_dbc_sha256": "2b428c822a3294eb6f3f826a0ced06bcc459fd6b494ecbc612f7ae4cff53b122",
+      "status_sha256": "9a2c550d2b31968a3889f815dec9cabe5b9d8f5ba9a8d2368e07aae8e54d0312",
+      "scoped_sql_verified": true,
+      "configuration_and_environment_preserved": true,
+      "certifications_preserved": true,
+      "retained_container": "area52-gm-pilot-worldserver-before-area52-storm-giant-development-20261219",
+      "restart_count": 0,
+      "shared_client_sha256": "c16b454a01f91a3eebccf327505236c4ee365aa830aca7812753172310f195f3"
+    },
+    "cloud": {
+      "state": "active_independently_verified",
+      "package_id": "area52-storm-giant-cloud-server-20261219",
+      "container_id": "c454b917f3c035bab3c9d93b29c77532bf8408ffa54bab537ac92d2565deccda",
+      "runtime_sha256": "6673bc72d0ccaf6f6d6fd8276041f98438a3418b7ff1d55ac92721f43a5b7874",
+      "server_dbc_sha256": "2b428c822a3294eb6f3f826a0ced06bcc459fd6b494ecbc612f7ae4cff53b122",
+      "status_sha256": "9a2c550d2b31968a3889f815dec9cabe5b9d8f5ba9a8d2368e07aae8e54d0312",
+      "scoped_sql_verified": true,
+      "configuration_and_environment_preserved": true,
+      "certifications_preserved": true,
+      "retained_container": "area52-staging-worldserver-1-before-area52-storm-giant-cloud-server-20261219",
+      "restart_count": 0,
+      "shared_client_sha256": null
+    }
+  }
+}

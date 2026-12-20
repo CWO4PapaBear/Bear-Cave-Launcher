@@ -1,0 +1,37 @@
+{
+  "schema": 2,
+  "reporting_date": "2026-12-19",
+  "snapshot_kind": "active Cloud read-only snapshot after Storm Giant activation",
+  "categories": {
+    "Abilities": {
+      "Total": 669,
+      "VERIFIED": 193,
+      "CERTIFIED": 368,
+      "verified_percent": 28.8,
+      "certified_percent": 55.0
+    },
+    "Talents": {
+      "Total": 715,
+      "VERIFIED": 477,
+      "CERTIFIED": 73,
+      "verified_percent": 66.7,
+      "certified_percent": 10.2
+    },
+    "Mystic Enchants": {
+      "Total": 3822,
+      "VERIFIED": 2742,
+      "CERTIFIED": 66,
+      "verified_percent": 71.7,
+      "certified_percent": 1.7
+    },
+    "Archetype Builds": {
+      "Total": 56,
+      "VERIFIED": 19,
+      "CERTIFIED": 17,
+      "verified_percent": 33.9,
+      "certified_percent": 30.4
+    }
+  },
+  "build_counting_rule": "Total: Character Creation catalog; Verified: current Featured revisions; Certified: Featured revisions explicitly marked READY (valid unique ###AREA52_FEATURED_READY newline 1:1 tag). READY is a subset of Featured.",
+  "source_sha256": "2af00b67f8d05fb3405fb9fcb7f21bec2b9b6b1cd86e5cfe4569e1b3d2adb6ee"
+}

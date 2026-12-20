@@ -1,0 +1,116 @@
+[
+  {
+    "id": "131200850895460177",
+    "revision": 3,
+    "name": "Naturalist",
+    "ready": true
+  },
+  {
+    "id": "1282995789681517339",
+    "revision": 3,
+    "name": "Gutripper",
+    "ready": false
+  },
+  {
+    "id": "2376277503113371335",
+    "revision": 5,
+    "name": "Master of Shadows",
+    "ready": true
+  },
+  {
+    "id": "3022212674284922323",
+    "revision": 16,
+    "name": "Marksman",
+    "ready": true
+  },
+  {
+    "id": "3147262141416125203",
+    "revision": 7,
+    "name": "Crusader",
+    "ready": true
+  },
+  {
+    "id": "3245807565688291771",
+    "revision": 5,
+    "name": "Locust Ranger",
+    "ready": true
+  },
+  {
+    "id": "3829479082873341127",
+    "revision": 15,
+    "name": "Defias Gunslinger",
+    "ready": true
+  },
+  {
+    "id": "3836328117223660089",
+    "revision": 8,
+    "name": "Cryotherapist",
+    "ready": true
+  },
+  {
+    "id": "4007843144313341845",
+    "revision": 5,
+    "name": "Steward of Eternity",
+    "ready": true
+  },
+  {
+    "id": "4716214885553768707",
+    "revision": 5,
+    "name": "Wind Rager",
+    "ready": true
+  },
+  {
+    "id": "4971643967976329179",
+    "revision": 55,
+    "name": "Druid of the Eclipse",
+    "ready": true
+  },
+  {
+    "id": "5027793243196452031",
+    "revision": 9,
+    "name": "Dark Ranger",
+    "ready": true
+  },
+  {
+    "id": "5058256604663380505",
+    "revision": 6,
+    "name": "Dragon Warrior",
+    "ready": true
+  },
+  {
+    "id": "5516451130802684165",
+    "revision": 6,
+    "name": "Bulwark",
+    "ready": true
+  },
+  {
+    "id": "5954491838661623341",
+    "revision": 9,
+    "name": "Hoplite",
+    "ready": false
+  },
+  {
+    "id": "5963282301920611991",
+    "revision": 12,
+    "name": "Mystic Knight",
+    "ready": true
+  },
+  {
+    "id": "6644164299704139399",
+    "revision": 7,
+    "name": "Bestial Ranger",
+    "ready": true
+  },
+  {
+    "id": "7274336379670751573",
+    "revision": 5,
+    "name": "White Walker",
+    "ready": true
+  },
+  {
+    "id": "7420859447774886369",
+    "revision": 5,
+    "name": "Carnage Incarnate",
+    "ready": true
+  }
+]
