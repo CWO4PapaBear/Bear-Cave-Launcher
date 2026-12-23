@@ -1,0 +1,37 @@
+{
+  "schema": 2,
+  "reporting_date": "2026-12-23",
+  "snapshot_kind": "Cloud certification and Featured snapshot, deployed access ledger, reconciled base advancement catalog",
+  "categories": {
+    "Abilities": {
+      "Total": 669,
+      "VERIFIED": 204,
+      "CERTIFIED": 368,
+      "verified_percent": 30.5,
+      "certified_percent": 55.0
+    },
+    "Talents": {
+      "Total": 715,
+      "VERIFIED": 479,
+      "CERTIFIED": 73,
+      "verified_percent": 67.0,
+      "certified_percent": 10.2
+    },
+    "Mystic Enchants": {
+      "Total": 3822,
+      "VERIFIED": 2749,
+      "CERTIFIED": 66,
+      "verified_percent": 71.9,
+      "certified_percent": 1.7
+    },
+    "Archetype Builds": {
+      "Total": 56,
+      "VERIFIED": 21,
+      "CERTIFIED": 19,
+      "verified_percent": 37.5,
+      "certified_percent": 33.9
+    }
+  },
+  "build_counting_rule": "Total: Character Creation catalog; Verified: current Featured revisions; Certified: Featured revisions explicitly marked READY (valid unique ###AREA52_FEATURED_READY newline 1:1 tag). READY is a subset of Featured.",
+  "source_sha256": "d8f0fdefe156a7d6cfdbe6809886b73bfefef12d0c112d6d1336f40b8ee8f16d"
+}
