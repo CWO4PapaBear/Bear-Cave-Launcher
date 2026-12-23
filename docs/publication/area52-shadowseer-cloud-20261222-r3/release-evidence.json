@@ -1,0 +1,20 @@
+{
+  "release": "area52-shadowseer-cloud-20261222-r3",
+  "state": "cloud_active_launcher_independently_verified",
+  "runtime_sha256": "e89f0772a98e3a3a028728542d994834d0721a5e59b9e0294c20506b9d92ab44",
+  "manifest_sha256": "61821fb807efaf78677f3bfe4165d76ffe6f2e958802de231926325513c6318a",
+  "client_release": "area52-shadowseer-cloud-20261222-r2",
+  "source_commit": "5168282e7e7a9004848c42f00444d62accea1ddd",
+  "source_pr": "https://github.com/CWO4PapaBear/azerothcore-wotlk-coa/pull/141",
+  "source_main_merged": false,
+  "qualification": {
+    "unchanged": 42,
+    "repaired": 50,
+    "incomplete": 0
+  },
+  "qualified_rank_labels": 324,
+  "status_promotions": 20,
+  "actual_launcher_verifier": "PASSED",
+  "configuration_services_shared_client_preserved": true,
+  "development_sync": false
+}
