@@ -1,0 +1,186 @@
+[
+  {
+    "archetype": 1,
+    "id": "131200850895460177",
+    "revision": 3,
+    "name": "Naturalist",
+    "featured": true,
+    "ready": true
+  },
+  {
+    "archetype": 2,
+    "id": "4510208976040340315",
+    "revision": 1,
+    "name": "Dawnkeeper",
+    "featured": true,
+    "ready": false
+  },
+  {
+    "archetype": 13,
+    "id": "3836328117223660089",
+    "revision": 8,
+    "name": "Cryotherapist",
+    "featured": true,
+    "ready": true
+  },
+  {
+    "archetype": 16,
+    "id": "4007843144313341845",
+    "revision": 5,
+    "name": "Steward of Eternity",
+    "featured": true,
+    "ready": true
+  },
+  {
+    "archetype": 20,
+    "id": "5516451130802684165",
+    "revision": 8,
+    "name": "Bulwark",
+    "featured": true,
+    "ready": true
+  },
+  {
+    "archetype": 27,
+    "id": "5963282301920611991",
+    "revision": 13,
+    "name": "Mystic Knight",
+    "featured": true,
+    "ready": true
+  },
+  {
+    "archetype": 34,
+    "id": "7217908919226811811",
+    "revision": 3,
+    "name": "Thunderpaw",
+    "featured": true,
+    "ready": false
+  },
+  {
+    "archetype": 73,
+    "id": "5954491838661623341",
+    "revision": 10,
+    "name": "Hoplite",
+    "featured": true,
+    "ready": false
+  },
+  {
+    "archetype": 78,
+    "id": "5058256604663380505",
+    "revision": 8,
+    "name": "Dragon Warrior",
+    "featured": true,
+    "ready": true
+  },
+  {
+    "archetype": 80,
+    "id": "2376277503113371335",
+    "revision": 5,
+    "name": "Master of Shadows",
+    "featured": true,
+    "ready": true
+  },
+  {
+    "archetype": 82,
+    "id": "3022212674284922323",
+    "revision": 16,
+    "name": "Marksman",
+    "featured": true,
+    "ready": true
+  },
+  {
+    "archetype": 85,
+    "id": "6644164299704139399",
+    "revision": 7,
+    "name": "Bestial Ranger",
+    "featured": true,
+    "ready": true
+  },
+  {
+    "archetype": 86,
+    "id": "3829479082873341127",
+    "revision": 16,
+    "name": "Defias Gunslinger",
+    "featured": true,
+    "ready": true
+  },
+  {
+    "archetype": 90,
+    "id": "4971643967976329179",
+    "revision": 57,
+    "name": "Druid of the Eclipse",
+    "featured": true,
+    "ready": true
+  },
+  {
+    "archetype": 95,
+    "id": "7429962655213657323",
+    "revision": 5,
+    "name": "Shadowseer",
+    "featured": true,
+    "ready": true
+  },
+  {
+    "archetype": 129,
+    "id": "1282995789681517339",
+    "revision": 3,
+    "name": "Gutripper",
+    "featured": true,
+    "ready": false
+  },
+  {
+    "archetype": 132,
+    "id": "3147262141416125203",
+    "revision": 7,
+    "name": "Crusader",
+    "featured": true,
+    "ready": true
+  },
+  {
+    "archetype": 133,
+    "id": "7274336379670751573",
+    "revision": 5,
+    "name": "White Walker",
+    "featured": true,
+    "ready": true
+  },
+  {
+    "archetype": 139,
+    "id": "3245807565688291771",
+    "revision": 5,
+    "name": "Locust Ranger",
+    "featured": true,
+    "ready": true
+  },
+  {
+    "archetype": 140,
+    "id": "5027793243196452031",
+    "revision": 10,
+    "name": "Dark Ranger",
+    "featured": true,
+    "ready": true
+  },
+  {
+    "archetype": 141,
+    "id": "4716214885553768707",
+    "revision": 5,
+    "name": "Wind Rager",
+    "featured": true,
+    "ready": true
+  },
+  {
+    "archetype": 142,
+    "id": "7777959170853329303",
+    "revision": 3,
+    "name": "Storm Giant",
+    "featured": true,
+    "ready": true
+  },
+  {
+    "archetype": 143,
+    "id": "7420859447774886369",
+    "revision": 8,
+    "name": "Carnage Incarnate",
+    "featured": true,
+    "ready": true
+  }
+]

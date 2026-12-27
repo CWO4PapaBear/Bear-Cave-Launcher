@@ -1,0 +1,10 @@
+{
+  "release": "area52-thunderpaw-cloud-20261226",
+  "state": "Cloud active; launcher delivery and catalog handoff verified",
+  "components": 78,
+  "unchanged": 62,
+  "repaired": 16,
+  "incomplete": 0,
+  "server_sha256": "e9ad1e5ff783e9014d16c6e061626860f22cad525d8f6df2ce571d0f9f834f57",
+  "gameplay_certification_claimed": false
+}
