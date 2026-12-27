@@ -1,0 +1,40 @@
+{
+  "schema": 2,
+  "reporting_date": "2026-12-27",
+  "snapshot_kind": "Cloud after Gutripper activation",
+  "categories": {
+    "Abilities": {
+      "Total": 669,
+      "VERIFIED": 206,
+      "CERTIFIED": 368,
+      "verified_percent": 30.8,
+      "certified_percent": 55.0
+    },
+    "Talents": {
+      "Total": 715,
+      "VERIFIED": 481,
+      "CERTIFIED": 73,
+      "verified_percent": 67.3,
+      "certified_percent": 10.2
+    },
+    "Mystic Enchants": {
+      "Total": 3822,
+      "VERIFIED": 2770,
+      "CERTIFIED": 66,
+      "verified_percent": 72.5,
+      "certified_percent": 1.7
+    },
+    "Archetype Builds": {
+      "Total": 56,
+      "VERIFIED": 23,
+      "CERTIFIED": 19,
+      "verified_percent": 41.1,
+      "certified_percent": 33.9
+    }
+  },
+  "build_counting_rule": "Total: Character Creation catalog; Verified: current Featured revisions; Certified: current Character Creation build revisions explicitly marked READY (valid unique ###AREA52_FEATURED_READY newline 1:1 tag). Featured and READY are independent.",
+  "source_sha256": "35edf3fe244db3801380b905ebdd8ea346275b256f0be5070095ef2e6f496170",
+  "package": "area52-gutripper-cloud-20261227",
+  "timestamp": "2026-12-27T07:24:59.392369-08:00",
+  "previous": "area52-thunderpaw-cloud-20261226"
+}
