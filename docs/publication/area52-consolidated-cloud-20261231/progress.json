@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "reporting_date": "2026-12-31",
+  "snapshot_kind": "active Cloud read-only snapshot after Demoniac Epic activation",
+  "categories": {
+    "Abilities": {
+      "Total": 668,
+      "VERIFIED": 212,
+      "CERTIFIED": 367,
+      "verified_percent": 31.7,
+      "certified_percent": 54.9
+    },
+    "Talents": {
+      "Total": 715,
+      "VERIFIED": 492,
+      "CERTIFIED": 73,
+      "verified_percent": 68.8,
+      "certified_percent": 10.2
+    },
+    "Mystic Enchants": {
+      "Total": 3822,
+      "VERIFIED": 2781,
+      "CERTIFIED": 66,
+      "verified_percent": 72.8,
+      "certified_percent": 1.7
+    },
+    "Archetype Builds": {
+      "Total": 56,
+      "VERIFIED": 25,
+      "CERTIFIED": 24,
+      "verified_percent": 44.6,
+      "certified_percent": 42.9
+    }
+  },
+  "build_counting_rule": "Total: Character Creation catalog; Verified: current Featured revisions; Certified: current Character Creation build revisions explicitly marked READY (valid unique ###AREA52_FEATURED_READY newline 1:1 tag). Featured and READY are independent.",
+  "source_sha256": "2ad5b95151924c0b5a7f74fb984d14316b1dbe74db06be89b78cbf9c5e3dbe5d",
+  "advancement_dbc_sha256": "ba00483d8e5d456d0d5301441223fc87414346301081151e3d75e4b623a74090",
+  "archetype_catalog_sha256": "08c1d36fa546c1a0bf815c2cd616c60978bf32ffb1c9e6d93e3f1c9bd02c0ee6",
+  "category_mapping": "Current CharacterAdvancement field 15 TE, matched historical audit for each remaining advancement ID; canonical active verification ledger and tester certification; current native READY marker.",
+  "population_change": "The retired Character Advancement entry 20003 (Rapid Stride) is now a permanent General ability and is outside the established Character Advancement reporting population. One fewer catalog Ability entry; no status demotion."
+}
